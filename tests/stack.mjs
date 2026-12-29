@@ -1,0 +1,5 @@
+import { fresh, p, wait, cdp } from './ses.mjs'; await fresh(); await p.locator('[data-worktree-card-surface]').nth(1).click(); await wait(800);
+const g = () => p.evaluate(() => [...document.querySelectorAll('[data-tab-group-body-id]')].filter(e => e.offsetWidth > 1).map(e => { const r = e.getBoundingClientRect(), id = e.dataset.tabGroupBodyId; return [r.x, r.y, r.right, r.bottom].map(Math.round).join() + ' ' + [...document.querySelectorAll(`[data-tab-group-strip-id="${id}"] [data-tab-id]`)].map(t => t.textContent.trim()).join('/'); }).join('  ||  '));
+console.log(await g()); const drag = async (t, x, y) => { const b = await p.locator('[data-tab-group-strip-id] [data-tab-id]').filter({ hasText: t }).first().boundingBox(); await p.mouse.move(b.x + 25, b.y + b.height / 2); await p.mouse.down(); await p.mouse.move(b.x + 60, b.y + 60, { steps: 6 }); await p.mouse.move(x, y, { steps: 12 }); await wait(250); await p.mouse.up(); await wait(1200); };
+if (process.argv[2] === 'make') { await drag('demo · 2', 900, 840); console.log(await g()); await drag('a.ts', 900, 700); console.log(await g()); }
+await p.screenshot({ path: 'shots/stack.png' }); process.exit();

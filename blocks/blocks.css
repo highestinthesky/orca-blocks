@@ -1,0 +1,122 @@
+/* Hallmark · route: custom (bespoke) · structure: Orca's own layout, cut from one plank · idea: "the grain only joins up when every block is home"
+ * studied: own work (Chart Room in blocks) · fonts and colors come from the Chart Room theme · pre-emit critique: P5 H4 E4 S5 R4 V4
+ * Loaded after Orca's styles. It changes paint and adds frames; blocks.js does the sliding. */
+:root{
+  --bk-board:url(board.webp);--bk-paper:url(card.webp);--bk-seam:oklch(30% .055 52/.5);--bk-worn:oklch(84% .075 76/.5);--bk-cut:oklch(24% .045 50);
+  --bk-hi:oklch(93% .07 82/.75);--bk-hi2:oklch(93% .07 82/.35);--bk-lo:oklch(30% .06 55/.55);--bk-lo2:oklch(30% .06 55/.35);--bk-ink:oklch(17% .035 45);--bk-line:oklch(34% .06 55/.7);--bk-groove:oklch(40% .07 55/.5);
+  --bk-face:inset 0 0 0 3px var(--bk-cut),inset 0 4px 0 var(--bk-hi),inset 4px 0 0 var(--bk-hi2),inset 0 -5px 0 var(--bk-lo),inset -4px 0 0 var(--bk-lo2);
+  --bk-well:inset 0 1px 3px oklch(25% .05 50/.55),0 0 0 1px var(--bk-line),0 1px 0 1px var(--bk-hi2);--bk-ease:cubic-bezier(.16,1,.3,1)}
+:root.dark{--bk-board:url(board-dark.webp);--bk-paper:url(card-dark.webp);--bk-seam:oklch(9% .015 45/.6);--bk-worn:oklch(24% .03 50/.45);--bk-cut:oklch(9% .015 45);--bk-hi:oklch(62% .06 65/.5);--bk-hi2:oklch(62% .06 65/.22);--bk-lo:oklch(8% .02 45/.7);--bk-lo2:oklch(8% .02 45/.5);--bk-ink:oklch(93% .025 80);--bk-line:oklch(9% .015 45);--bk-groove:oklch(9% .015 45/.7)}
+
+/* Under the blocks lies the same plank, in shadow, so a seam reads as a groove in the wood. */
+/* the plank underneath: shaded where blocks part, plain along the top and bottom rows, where only the strips change length */
+.app-layout{background:linear-gradient(var(--bk-seam),var(--bk-seam)) 0 36px/100% calc(100% - 60px) no-repeat,var(--bk-board) 0 0/var(--bk-w,1600px) var(--bk-h,1000px)!important}
+/* Orca's outer boxes can be scrolled by a field taking focus while its block is still outside the window. Clipped ones can't. */
+body,#root,.app-layout,.app-shell-frame{overflow:clip!important}
+.app-shell-frame[data-shell-card],[data-app-left-column],[data-app-left-column]>div,[data-left-column-list]>div,[data-shell-card] [data-workspace-shell-content],[data-shell-card] .tab-group-canvas,[data-shell-card] [data-tab-group-strip-id]>div,[data-right-sidebar-open],[data-app-page-column]{background-color:transparent!important}
+[data-shell-card] [data-workspace-shell-content]{border-color:transparent;border-radius:0}
+
+/* every section is its own block. blocks.js sets --bx and --by to where it sits on the plank, so the grain runs on from its neighbour */
+.titlebar-left,nav[aria-label="App navigation"],[data-sidebar-content-shell],[data-shell-card] .titlebar,[data-tab-group-strip-id],:is([data-retained-pane-host],[data-browser-overlay-tab-id]),[data-tab-group-body-id],[data-right-sidebar-panel-column]>:first-child,[data-right-sidebar-panel-card],[data-orca-status-bar],[data-settings-sidebar],[data-bk-page],.bk-panel,.bk-lip,.bk-rail{
+  background:linear-gradient(var(--bk-worn),var(--bk-worn)),var(--bk-board) calc(var(--bx,0)*-1px) calc(var(--by,0)*-1px)/var(--bk-w,1600px) var(--bk-h,1000px)!important;background-origin:border-box!important;
+  box-shadow:var(--bk-face);clip-path:inset(2px round 3px);border-color:transparent}
+[data-sidebar-content-shell] :is([data-sidebar-content-viewport],[data-sidebar-section-header],[data-worktree-virtual-row]),nav[aria-label="App navigation"]>div{background-color:transparent}
+[data-sidebar-section-header] :not(button,button *){background:none!important}
+/* words straight on the grain use full ink, where Orca fades them */
+:is(.titlebar-left,[data-sidebar-content-shell],[data-orca-status-bar],[data-settings-sidebar]) :is([class*="foreground/"],[class*="text-muted-foreground"]):not(:disabled,:disabled *,[class*=destructive]),[data-sidebar-section-header] :is(span,h2,h3,button){color:var(--bk-ink)!important}
+[data-sidebar-content-shell] :is(.opacity-60,.opacity-70,.opacity-80,[aria-label^="Search worktrees"] svg):not(:disabled){opacity:1}
+[aria-label^="Search worktrees"] svg{color:var(--bk-ink)!important}
+[data-tab-group-strip-id]{border-bottom:0!important}
+
+/* paper let into a wooden frame */
+:is([data-retained-pane-host],[data-browser-overlay-tab-id]),[data-tab-group-body-id]{border:9px solid transparent!important}
+[data-tab-group-body-id]:empty{border:0!important}
+[data-tab-group-body-id][data-translucent-tab-body]{background:none!important;box-shadow:none}
+[data-bk-framed]{border:9px solid transparent!important;background:var(--bk-paper) 0 0/500px padding-box,var(--bk-board) 0 0/var(--bk-w,1600px) var(--bk-h,1000px) border-box!important;box-shadow:var(--bk-face)}
+.pane-card,[data-tab-group-body-id]>:not(.pointer-events-none),[data-right-sidebar-panel-card]>*,[data-settings-card],[data-bk-page]>*{background:var(--bk-paper) 0 0/500px!important;box-shadow:var(--bk-well);border-radius:2px}
+:is([data-retained-pane-host],[data-browser-overlay-tab-id]) :is([data-native-chat-root],.bg-chat-canvas){background-color:transparent!important}
+[data-right-sidebar-panel-card],[data-bk-page]{border:9px solid transparent!important}
+[data-settings-card]{border:0!important;margin:9px!important}
+
+/* the open workspace is a paper label on a drawer that has been pulled out a little */
+[data-worktree-card-surface]{transition:translate 420ms var(--bk-ease)}
+[data-worktree-card-active]{translate:3px 0;background:var(--bk-paper) 0 0/500px!important;box-shadow:var(--bk-well),-4px 2px 6px oklch(12% .03 50/.4);border-radius:2px!important}
+
+/* menus are small blocks set down next to whatever opened them */
+[data-radix-popper-content-wrapper]>:is([role=menu],[role=listbox],[data-slot=popover-content],[data-slot=select-content]){border:5px solid transparent!important;border-radius:3px!important;background:var(--bk-paper) 0 0/500px padding-box,var(--bk-board) 0 0/var(--bk-w,1600px) border-box!important;box-shadow:0 0 0 1px var(--bk-cut),0 8px 18px -4px oklch(12% .03 50/.55)!important}
+:is([role=dialog],[role=alertdialog])[data-state]{border-color:var(--bk-cut)}
+@keyframes bk-open{from{scale:.94;opacity:0}to{scale:1;opacity:1}}
+[data-radix-popper-content-wrapper]>:is([role=menu],[role=listbox],[data-slot=popover-content],[data-slot=select-content])[data-state=open]{transform-origin:var(--radix-popper-transform-origin,50% 0);animation:bk-open 170ms var(--bk-ease)!important}
+
+/* blocks on their way out, kept by blocks.js until they have left */
+.bk-layer{position:fixed;inset:0;z-index:11;pointer-events:none;overflow:clip}
+:root:not([data-bk-scan]) [data-bk-ghost]{display:flex!important;opacity:1!important;visibility:visible!important;pointer-events:none!important;left:var(--gl)!important;top:var(--gt)!important;width:var(--gw)!important;height:var(--gh)!important;right:auto!important;bottom:auto!important;margin:0!important;max-width:none!important}
+:root:not([data-bk-scan]) .bk-layer>[data-bk-ghost]{position:fixed!important}
+:root:not([data-bk-scan]) [data-bk-ghost=block]{display:block!important}
+.bk-layer *,.bk-layer{animation:none!important;transition:none!important}
+:root:not([data-bk-scan]) [data-bk-open]{display:flex!important;position:absolute!important;inset:0;visibility:hidden;pointer-events:none}
+[data-bk-hold] [data-sidebar-content-shell]{width:var(--gw)!important}
+[data-bk-hold]{position:absolute!important;left:var(--gl)!important;top:var(--gt)!important;bottom:0;width:auto!important;overflow:visible!important;margin:0!important;z-index:3;pointer-events:none}
+:root:not([data-bk-scan]) [data-bk-ghost]>*{visibility:visible!important}
+:root:not([data-bk-scan]) [data-bk-ghost] :is(.terminal-pane-root,[data-bk-web]){display:flex!important}
+.bk-panel{display:flex;flex-direction:column}
+:root[data-bk-move] .app-shell-frame{position:relative;z-index:1}
+[data-bk-loose]{overflow:clip!important;overflow-clip-margin:4000px!important}
+.bk-layer{overflow:visible}
+[data-bk-live]{z-index:30!important;will-change:translate}
+:root:not([data-bk-scan]) [data-bk-ghost]{z-index:29!important}
+[data-bk-ghost],.bk-panel,.bk-fill,.bk-lip{will-change:translate}
+[data-bk-open-side]{clip-path:inset(2px 11px 2px 2px)!important}
+[data-bk-open-side]:has([data-native-chat-root]){clip-path:none!important}
+.bk-lip{position:fixed;pointer-events:none;z-index:13}
+.bk-fill{position:fixed;pointer-events:none;z-index:0;border:solid transparent;border-width:9px 0;background:var(--bk-tint,linear-gradient(transparent,transparent)),var(--bk-paper) 0 0/500px padding-box,var(--bk-board) 0 0/var(--bk-w,1600px) var(--bk-h,1000px) border-box;background-clip:padding-box,padding-box,border-box}
+.bk-shot{position:absolute;pointer-events:none;z-index:9;max-width:none}
+@media (prefers-reduced-motion:reduce){[data-worktree-card-surface]{transition:none}[data-radix-popper-content-wrapper]>*{animation:none!important}}
+/* these only crop; if they could scroll, focusing an incoming block would drag the whole column along */
+[data-split-group],[data-app-page-column],[data-rendered-active-worktree-id],[data-rendered-active-worktree-id]>.overflow-hidden{overflow:clip!important}
+/* the hairline for resizing the left panel stays behind while blocks travel, so it steps out of the way */
+html:is([data-bk-move=panel],[data-bk-move=page]) :is([data-sidebar-resize-handle],[data-sidebar-resize-handle]~*){opacity:0!important}
+/* Orca rounds the page's corners with a wide ring. The frame has square corners, moving or not. */
+[data-workspace-shell-content]{box-shadow:none!important;border-radius:0!important}
+
+/* Text: near-black on the light wood and paper, near-white on the dark, with every letter a little heavier. The extra weight is a hairline
+   around each letter, so words keep their width and nothing wraps or gets cut off that didn't before. */
+:root:root:not(.dark){--bk-ink:oklch(13% .025 45);--bk-text:oklch(15% .025 45);--bk-soft:oklch(26% .095 25);--agent-working-text:oklch(42% .13 48)!important;--agent-question-text:oklch(43% .17 36)!important}
+:root:root.dark{--bk-ink:oklch(97% .02 82);--bk-text:oklch(97.5% .018 85);--bk-soft:oklch(90% .045 72)}
+:root:root{--foreground:var(--bk-text)!important;--card-foreground:var(--bk-text)!important;--popover-foreground:var(--bk-text)!important;--secondary-foreground:var(--bk-text)!important;--accent-foreground:var(--bk-text)!important;--sidebar-foreground:var(--bk-text)!important;--sidebar-accent-foreground:var(--bk-text)!important;--worktree-sidebar-foreground:var(--bk-text)!important;--worktree-sidebar-accent-foreground:var(--bk-text)!important;--notice-accent-foreground:var(--bk-text)!important;--chat-source-foreground:var(--bk-text)!important;
+  --muted-foreground:var(--bk-soft)!important;--notice-muted-foreground:var(--bk-soft)!important;--chat-source-muted-foreground:var(--bk-soft)!important;--chat-foreground-faint:var(--bk-soft)!important;--chat-foreground-mix:100%!important}
+body{-webkit-text-stroke-width:.42px}
+/* Orca fades some words to 60 or 70 percent. Here they keep their full color, unless they are switched off. */
+:is([class^="text-muted-foreground/"],[class*=" text-muted-foreground/"]):not(:disabled,:disabled *,[aria-disabled=true]){color:var(--bk-soft)}
+:is([class^="text-foreground/"],[class*=" text-foreground/"]):not(:disabled,:disabled *,[aria-disabled=true]){color:var(--bk-text)}
+.tab-label,.pane-title-text{color:var(--bk-text)!important}
+[data-bk-over]{z-index:var(--bk-over)!important}
+html[data-bk-move=panel] .tab-group-split-resize-handle{z-index:25!important}
+[data-workspace-shell-content]::after{opacity:0!important}
+
+/* ---- the frame ---- */
+/* The title bar, the top tabs, the status bar and the icon rail stay where they are, on top. Blocks slide under them and are cut off there. */
+.titlebar-left,[data-shell-card] .titlebar,[data-orca-status-bar],nav[aria-label="App navigation"],[data-tab-group-strip-id]:not([data-bk-lower]),[data-right-sidebar-panel-column]>:first-child,.bk-rail{clip-path:none!important;box-shadow:inset 0 0 0 2px var(--bk-cut),inset 0 4px 0 var(--bk-hi),inset 4px 0 0 var(--bk-hi2),inset 0 -5px 0 var(--bk-lo),inset -4px 0 0 var(--bk-lo2)}
+html[data-bk-move] [data-orca-status-bar]{position:relative;z-index:50}
+html[data-bk-move] nav[aria-label="App navigation"]{position:relative;z-index:45}
+html[data-bk-move] :is(.titlebar-left,.titlebar){z-index:46}
+html[data-bk-move] [data-app-left-column]{z-index:22}
+html[data-bk-move] [data-shell-card-slot]{position:relative;z-index:20}
+html[data-bk-move] [data-right-sidebar-open]{z-index:21}
+html[data-bk-move] [data-right-sidebar-panel-column]>:first-child{position:relative;z-index:46}
+html[data-bk-move]:not([data-bk-move=panel]) [data-tab-group-strip-id]{position:relative;z-index:32!important}
+.bk-layer{overflow:visible;clip-path:inset(36px 0 calc(100vh - var(--bk-low,100vh)) 0);z-index:21}
+.bk-panel{z-index:12}
+/* while a side panel moves, the wood of the top row lies still and only the tab names shift along it */
+.bk-rail{position:fixed;pointer-events:none;z-index:1}
+[data-bk-plain]{background:none!important;box-shadow:none!important;clip-path:none!important}
+[data-bk-trim=end]{clip-path:inset(0 var(--bk-end) 0 0)!important}
+/* only the right panel's own block moves, so nothing around it may paint the place it has yet to reach */
+html[data-bk-move] :is([data-right-sidebar-open],[data-right-sidebar-open] :has([data-right-sidebar-panel-card])){background:none!important}
+html[data-bk-move] [data-window-controls-inset]{z-index:47!important}
+/* the resize handles stay behind when their blocks leave, so they wait until everything is home */
+html[data-bk-move]:not([data-bk-move=tab]) .app-shell-frame [role=separator][aria-orientation=vertical]{clip-path:inset(0 0 calc(100% - 36px) 0)!important} /* the part in the top row belongs to the frame */
+html[data-bk-move]:not([data-bk-move=tab]) .app-shell-frame [role=separator]:not([aria-orientation=vertical]){visibility:hidden!important}
+/* nor may the empty place of a block show its own wood or border while the block is away */
+html[data-bk-move=space] [data-tab-group-body-id]:not([data-bk-live],[data-bk-ghost]),html[data-bk-move=page] [data-tab-group-body-id]:not([data-bk-live],[data-bk-ghost]){background:none!important;box-shadow:none!important}
+html[data-bk-move] :is([data-right-sidebar-open],[data-right-sidebar-panel-column]){border-color:transparent!important}

@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+node_modules/
+/textures/
+tests/shots/
+tests/pl/
+*.app
+*.exe
+*.dmg
+*.asar

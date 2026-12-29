@@ -1,0 +1,3 @@
+#!/bin/sh
+# Open an Orca session in the Claude Code or Codex app. See `orca-handoff --help`.
+exec /usr/bin/python3 -I "$HOME/.local/share/orca-handoff/handoff.py" "$@"

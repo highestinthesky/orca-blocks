@@ -1,0 +1,74 @@
+{
+  "manifestVersion": 2,
+  "id": "chart-room",
+  "name": "Chart Room",
+  "version": "0.1.1",
+  "execution": "data",
+  "description": "Oak, brass and paper. Based on the Chart Room mockup.",
+  "engines": {
+    "orca": ">=1.4.253"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "chart-room",
+        "title": "Chart Room",
+        "path": "themes/chart-room.json"
+      },
+      {
+        "id": "chart-room-dark",
+        "title": "Chart Room Dark",
+        "path": "themes/chart-room-dark.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "paper",
+        "title": "Chart Room Paper",
+        "path": "terminal/paper.json"
+      },
+      {
+        "id": "dark-oak",
+        "title": "Chart Room Dark Oak",
+        "path": "terminal/dark-oak.json"
+      }
+    ],
+    "fonts": [
+      {
+        "family": "Literata",
+        "faces": [
+          {
+            "path": "fonts/literata-latin-400-normal.woff2",
+            "weight": "400"
+          },
+          {
+            "path": "fonts/literata-latin-700-normal.woff2",
+            "weight": "700"
+          }
+        ]
+      },
+      {
+        "family": "Besley",
+        "faces": [
+          {
+            "path": "fonts/besley-latin-600-normal.woff2",
+            "weight": "600"
+          }
+        ]
+      },
+      {
+        "family": "Courier Prime",
+        "faces": [
+          {
+            "path": "fonts/courier-prime-latin-400-normal.woff2",
+            "weight": "400"
+          },
+          {
+            "path": "fonts/courier-prime-latin-700-normal.woff2",
+            "weight": "700"
+          }
+        ]
+      }
+    ]
+  }
+}

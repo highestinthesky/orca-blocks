@@ -1,0 +1,30 @@
+{
+  "manifestVersion": 2,
+  "id": "handoff",
+  "name": "Handoff",
+  "version": "0.1.0",
+  "description": "Open an Orca session in the Claude Code or Codex app.",
+  "engines": { "orca": ">=1.4.300" },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "contributes": {
+    "commands": [
+      { "id": "open", "title": "Hand off to Claude Code or Codex", "when": "global" }
+    ],
+    "statusBarItems": [
+      {
+        "id": "handoff",
+        "text": "Hand off",
+        "icon": "open-external",
+        "tooltip": "Open a session in Claude Code or Codex",
+        "alignment": "left",
+        "command": "open"
+      }
+    ],
+    "panels": [
+      { "id": "handoff", "title": "Hand off", "icon": "open-external", "entry": "src/panel.tsx", "ui": "components" }
+    ]
+  },
+  "capabilities": [{ "kind": "workspace:read" }]
+}

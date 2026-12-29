@@ -1,0 +1,20 @@
+#!/bin/sh
+# The ZCode command Orca runs (Orca > Settings > Agents > ZCode).
+# Chats go through a small translator; everything else goes straight to `zcode`.
+# To undo, set that command back to ~/.local/bin/zcode.
+set -eu
+
+# Keep sessions started in Orca out of the ZCode app's own list. Orca passes the
+# app's history file by default; temporary files it picks for itself are kept.
+case "${ZCODE_SESSION_DB_PATH:-}" in
+  ""|"$HOME/.zcode/cli/db/db.sqlite")
+    export ZCODE_SESSION_DB_PATH="$HOME/.local/share/orca-zcode/sessions/db.sqlite" ;;
+esac
+unset ZCODE_SESSION_DB
+if [ "${1:-}" != "app-server" ]; then
+  exec "$HOME/.local/bin/zcode" "$@"
+fi
+app="${ZCODE_APP_BUNDLE:-/Applications/ZCode.app}"
+runtime="$app/Contents/Frameworks/ZCode Helper.app/Contents/MacOS/ZCode Helper"
+[ -x "$runtime" ] || runtime="$app/Contents/MacOS/ZCode"
+ELECTRON_RUN_AS_NODE=1 exec "$runtime" "$HOME/.local/share/orca-zcode/bridge.mjs" "$@"
