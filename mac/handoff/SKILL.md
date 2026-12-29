@@ -18,7 +18,7 @@ orca-handoff codex     # or: orca-handoff claude
 To hand off a different session, find its ID with `orca-handoff list` (sessions for the current folder's terminals, and all Orca chats), then add it: `orca-handoff claude <id>`.
 
 - Same model (Claude to Claude Code, Codex to Codex): the full session opens in the app.
-- Different model: the conversation is passed as text. Claude Code opens with it already read. Codex opens a new chat with a draft message, and the user has to press send.
+- Different model: the conversation is passed as text. On a Mac, Claude Code opens with it already read. Codex, and Claude Code on Windows, open a new chat with a draft message, and the user has to press send.
 
 The app opens a copy. The Orca session stays as it was, and work done in one doesn't show up in the other.
 

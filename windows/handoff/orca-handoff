@@ -1,0 +1,6 @@
+#!/bin/sh
+# The same command for Git Bash, which doesn't look for .cmd files. Agents often use it on Windows.
+local_dir="$(cygpath -u "$LOCALAPPDATA")"
+app="$local_dir/Programs/Orca Blocks/Orca.exe"
+[ -x "$app" ] || app="$local_dir/Programs/Orca/Orca.exe"
+ELECTRON_RUN_AS_NODE=1 exec "$app" "$(cygpath -w "$HOME/.local/share/orca-handoff/handoff.mjs")" "$@"

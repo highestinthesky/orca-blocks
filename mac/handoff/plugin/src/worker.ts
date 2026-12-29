@@ -4,12 +4,14 @@ import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { OrcaWorkerApi } from 'orca/worker'
 
-const HANDOFF = join(homedir(), '.local/bin/orca-handoff')
-const ORCA = process.env.ORCA_CLI_COMMAND || '/Applications/Orca.app/Contents/Resources/bin/orca'
+const WINDOWS = process.platform === 'win32'
+const BIN = join(homedir(), '.local/bin')
+// On Windows, Orca puts its own command's folder on a plugin's PATH.
+const ORCA = WINDOWS ? 'orca.exe' : process.env.ORCA_CLI_COMMAND || '/Applications/Orca.app/Contents/Resources/bin/orca'
 
-function run(file: string, args: string[], timeout: number): Promise<string> {
+function run(file: string, args: string[], timeout: number, more: { cwd?: string; env?: NodeJS.ProcessEnv } = {}): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile(file, args, { timeout, maxBuffer: 1024 * 1024 }, (error, stdout) => {
+    execFile(file, args, { ...more, timeout, windowsHide: true, maxBuffer: 1024 * 1024 }, (error, stdout) => {
       // The command explains its own failures as JSON on stdout.
       if (error && !stdout.trim()) reject(new Error('The handoff command did not run.'))
       else resolve(stdout)
@@ -18,7 +20,12 @@ function run(file: string, args: string[], timeout: number): Promise<string> {
 }
 
 async function handoff<T>(args: string[], timeout: number): Promise<T> {
-  const answer = JSON.parse(await run(HANDOFF, [...args, '--json'], timeout))
+  const all = [...args, '--json']
+  // Windows only starts a .cmd file through cmd, which would read some characters in a folder name as commands.
+  // So the arguments go in a variable instead.
+  const answer = JSON.parse(await (WINDOWS
+    ? run(process.env.ComSpec || 'cmd.exe', ['/d', '/c', '.\\orca-handoff.cmd'], timeout, { cwd: BIN, env: { ...process.env, ORCA_HANDOFF_ARGS: JSON.stringify(all) } })
+    : run(join(BIN, 'orca-handoff'), all, timeout)))
   if (answer.error) throw new Error(answer.error)
   return answer
 }

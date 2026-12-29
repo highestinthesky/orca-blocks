@@ -14,6 +14,7 @@ case "$1:$2" in
   *) echo '{"app": "Claude Code", "kind": "session"}' ;;
 esac
 `, { mode: 0o755 })
+writeFileSync(join(bin, 'orca-handoff.cmd'), `@echo off\r\nset ORCA_HANDOFF_ARGS | findstr /c:gone >nul && (echo {"error": "The saved session file is missing."}& exit /b 1)\r\nset ORCA_HANDOFF_ARGS | findstr /c:other >nul && (echo {"app": "Codex", "kind": "draft"}& exit /b 0)\r\necho {"app": "Claude Code", "kind": "session"}\r\n`)
 
 test('reports each kind of handoff, and why one failed', async () => {
   const worker = await mountWorker(main, { host: mockHost({}) })

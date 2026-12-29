@@ -1,5 +1,5 @@
 // Lets Orca's ZCode chat work with ZCode 4.2, whose app-server protocol moved
-// ahead of the one Orca 1.4.325 speaks. It relays every message unchanged
+// ahead of the one Orca 1.4.325 and 1.4.326 speak. Used on both Mac and Windows. It relays every message unchanged
 // except for two things:
 //   1. Before Orca's first message, it tells ZCode which plan is in use. Orca
 //      skips this step whenever a custom ZCode command is set.
@@ -14,9 +14,12 @@ import { join, resolve } from 'node:path'
 const PLAN_REQUEST_ID = 'orca-zcode-bridge-plan'
 const PLAN_TIMEOUT_MS = 8000
 
-const app = process.env.ZCODE_APP_BUNDLE || '/Applications/ZCode.app'
-const launcher = process.env.ORCA_ZCODE_LAUNCHER || join(homedir(), '.local/bin/zcode')
-const catalog = resolve(app, 'Contents/Resources/config/provider/zcode-builtin.json')
+const windows = process.platform === 'win32'
+const app = process.env.ZCODE_APP_BUNDLE || (windows ? join(process.env.LOCALAPPDATA || join(homedir(), 'AppData/Local'), 'Programs/ZCode') : '/Applications/ZCode.app')
+const catalog = resolve(app, windows ? 'resources' : 'Contents/Resources', 'config/provider/zcode-builtin.json')
+// Windows has no `zcode` command, so the app's own program runs the script inside it.
+const launcher = process.env.ORCA_ZCODE_LAUNCHER || (windows ? join(app, 'ZCode.exe') : join(homedir(), '.local/bin/zcode'))
+const first = windows && !process.env.ORCA_ZCODE_LAUNCHER ? [join(app, 'resources/glm/zcode.cjs')] : []
 
 export function planMessage(catalogPath, catalogText) {
   // ZCode ignores plan details unless they name the exact provider list it loaded.
@@ -76,10 +79,12 @@ function relay(from, to, line) {
 }
 
 export function run(args) {
-  const child = spawn(launcher, args, {
+  const child = spawn(launcher, [...first, ...args], {
+    windowsHide: true,
     stdio: ['pipe', 'pipe', 'inherit'],
     env: {
       ...process.env,
+      ...(first.length ? { ELECTRON_RUN_AS_NODE: '1' } : {}),
       ZCODE_BUILTIN_PROVIDER_CONFIG_FILE: catalog,
       ZCODE_PERSONAL_PROVIDER_CONFIG_FILE:
         process.env.ZCODE_PERSONAL_PROVIDER_CONFIG_FILE || join(process.env.ZCODE_DATA_BASE_DIR || homedir(), '.zcode/v2/provider_config.json')

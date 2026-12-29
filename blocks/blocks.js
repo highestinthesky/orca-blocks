@@ -8,7 +8,7 @@
    nothing runs while the screen is still. If a part can't be found, that change simply happens at once, the way Orca does it. */
 (() => {
   const root = document.documentElement, $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), win = /^Win/.test(navigator.platform);
   const WOOD = '.titlebar-left,nav[aria-label="App navigation"],[data-sidebar-content-shell],[data-shell-card] .titlebar,[data-tab-group-strip-id],:is([data-retained-pane-host],[data-browser-overlay-tab-id]),[data-tab-group-body-id],[data-right-sidebar-panel-column]>:first-child,[data-right-sidebar-panel-card],[data-orca-status-bar],[data-settings-sidebar],[data-bk-page]';
   // From one place to another with no jerk, picking up whatever speed it already had.
   const curve = (q0, v0, q1, ms, t0) => { const d = q1 - q0, a = v0 * ms, c3 = 10 * d - 6 * a, c4 = 8 * a - 15 * d, c5 = 6 * d - 3 * a, u = t => Math.max(0, Math.min(1, (t - t0) / ms)); return { q1, end: t0 + ms, at: t => { const k = u(t); return k === 1 ? q1 : q0 + a * k + c3 * k ** 3 + c4 * k ** 4 + c5 * k ** 5; }, speed: t => { const k = u(t); return (a + 3 * c3 * k ** 2 + 4 * c4 * k ** 3 + 5 * c5 * k ** 4) / ms; } }; };
@@ -43,7 +43,7 @@
     now.bars = main ? $$('[role=separator].tab-group-split-resize-handle', main).filter(e => e.offsetHeight > 0 && e.checkVisibility()).map(el => ({ el, r: box(el) })) : [];
     if (now.view === 'page') { const on = $('nav[aria-label="App navigation"] :is([aria-current]:not([aria-current=false]),[aria-pressed=true],[data-active=true])'); now.view = on?.dataset.appRailItem || 'page'; }
     const l = $$('[data-sidebar-content-shell]').find(e => !e.closest('.bk-layer')), hold = l?.closest('[data-left-column-list]'); if (l && hold && hold.offsetWidth > 40 && !hold.hasAttribute('data-bk-hold')) now.l = { el: l, hold, r: box(l), body: $('[data-sidebar-content-viewport]', l) };
-    const rr = $('[data-right-sidebar-open]:not([data-bk-ghost])'); const card = rr && rr.offsetWidth > 40 && $('[data-right-sidebar-panel-card]', rr); if (card) now.r = { el: card, r: box(card), body: card.firstElementChild };
+    const rr = $('[data-right-sidebar-open]:not([data-bk-ghost])'); const card = rr && rr.offsetWidth > 40 && $('[data-right-sidebar-panel-card]', rr); if (card) now.r = { el: card, r: box(card), body: win && card.childElementCount > 1 ? card : card.firstElementChild }; // on Windows its row of buttons is inside the card
     now.top = $$('.titlebar-left,.titlebar').find(seen) || null; now.topR = now.top && box(now.top); const foot = $('[data-orca-status-bar]'); now.low = foot && seen(foot) ? box(foot).y : innerHeight; // the frame
     const nav = $$('nav[aria-label="App navigation"]').find(seen); now.railR = nav ? box(nav).x + box(nav).w : 0; return now;
   }
@@ -59,6 +59,7 @@
   }
 
   /* ---- keeping the old one ---- */
+  const pin = (el, r) => { const o = el.offsetParent ? box(el.offsetParent) : { x: 0, y: 0 }; el.style.setProperty('--gl', `${r.x - o.x}px`); el.style.setProperty('--gt', `${r.y - o.y}px`); };
   function keep({ el, r, inner, id, web }) {
     if (inner) { // a file: Orca keeps the frame and changes what is in it
       const c = copies.get(id); copies.delete(id); if (!c || performance.now() - c.t > 2500) return null; inner = c.el; // the editor wipes itself when it closes, so only the copy will do
@@ -75,7 +76,7 @@
       if (seen(el)) return null; // Orca reused it for the new content
       el.dataset.bkGhost = '';
       for (let a = el.parentElement; a && !a.matches('[data-app-page-column]'); a = a.parentElement) if (getComputedStyle(a).display === 'none') { a.dataset.bkOpen = ''; g.undo.push(() => a.removeAttribute('data-bk-open')); }
-      const o = el.offsetParent ? box(el.offsetParent) : { x: 0, y: 0 }; el.style.setProperty('--gl', `${r.x - o.x}px`); el.style.setProperty('--gt', `${r.y - o.y}px`);
+      pin(el, r);
     }
     // Orca already marks its own hidden tabs inert, and that is left alone.
     g.undo.push(() => { el.removeAttribute('data-bk-ghost'); el.removeAttribute('data-bk-framed'); ['l', 't', 'w', 'h'].forEach(k => el.style.removeProperty(`--g${k}`)); });
@@ -138,7 +139,7 @@
   function send(id, from, to, olds, news, ms, kind, low, side, ends) {
     const all = [...olds, ...news], x0 = Math.min(...all.map(o => o.r.x)), x1 = Math.max(...all.map(o => o.r.x + o.r.w)); const same = lanes.get(id); if (same && same.side !== side) { if (same.side && !side && !same.old.some(b => b.key === to)) finish(); else side = same.side; } // a slide that's under way keeps its direction
     let t = lanes.get(id); const now = clock(), fresh = new Set(news.map(o => o.el)); if (!t) lanes.set(id, t = { y: still0(0), old: [], live: null, h: low - Math.min(...(olds.length ? olds : news).map(o => o.r.y)), ends, side });
-    t.far = side > 0 ? innerWidth - x0 : -x1; const slot = t.live?.slot || 0, q = t.y.at(now), v = t.y.speed(now), wasLive = t.live, homing = wasLive && side && !t.back, partIn = homing && q >= 1;
+    const far0 = t.far; t.far = side > 0 ? innerWidth - x0 : -x1; const far = win ? far0 : t.far, slot = t.live?.slot || 0, q = t.y.at(now), v = t.y.speed(now), wasLive = t.live, homing = wasLive && side && !t.back, partIn = homing && q >= 1;
     const out = b => side ? q >= 1 : b.key !== to && Math.abs(where(t, b, now)[1]) >= t.h;
     t.old = t.old.filter(b => { b.items = b.items.filter(o => !fresh.has(o.el) || (b.key === to || (o.undo && drop(o)), b.key === to)); if (out(b)) toss(b); return !out(b) && b.items.length; });
     wasLive?.items.forEach(o => { delete o.el.dataset.bkLive; });
@@ -149,7 +150,7 @@
     if (!gone.length && !unseen && olds.some(o => fresh.has(o.el))) { if (!t.old.length) { lanes.delete(id); return moving; } t.live = { key: to, slot, items: news.map(real) }; return true; }
     const hit = t.old.find(b => b.key === to); if (hit) { toss(hit); t.old = t.old.filter(b => b !== hit); } let slot1 = 0;
     if (side) {
-      const dx = partIn ? (2 - q) * t.far : 0, sx = partIn ? -v * t.far : 0; // one caught on its way in slows to a stop and drops from there
+      const dx = partIn ? (2 - q) * far : 0, sx = partIn ? -v * far : 0; // one caught on its way in slows to a stop and drops from there, measured by the distance it set out on
       if (gone.length) t.old.push({ key: from, items: gone, x: dx ? curve(dx, sx, side * Math.max(0, side * (dx + sx * 70)), 180, now) : null });
       t.back = !!hit; t.y = partIn ? still0(0) : { q1: null, end: 0, at: () => q, speed: () => v }; // going back to one that is still on its way out lifts it again
     } else { if (gone.length) t.old.push({ key: from, slot, items: gone }); slot1 = hit ? hit.slot : Math.min(slot, ...t.old.map(b => b.slot)) - 1; }
@@ -190,9 +191,10 @@
   // Orca empties a side panel when it closes. This puts what was in it on a block that can leave.
   function side(k, was) {
     if (!was.el.isConnected) return keep(was);
+    if (was.body === was.el) { const c = copies.get('right'); copies.delete('right'); if (!c || performance.now() - c.t > 2500) return null; was = { ...was, body: c.el }; } // on Windows Orca keeps the card and its buttons, so a copy leaves
     if (was.body && !was.body.isConnected) {
       const el = document.createElement('div'); el.className = 'bk-panel'; el.inert = true; el.style.cssText = `position:fixed;left:${was.r.x}px;top:${was.r.y}px;width:${was.r.w}px;height:${was.r.h}px;--bx:${was.r.x};--by:${was.r.y}`;
-      if (k === 'r') { const card = document.createElement('div'); card.dataset.rightSidebarPanelCard = ''; card.className = 'flex min-h-0 flex-1 flex-col overflow-hidden'; card.append(was.body); el.append(card); } else el.append(was.body);
+      if (k === 'r' && !was.body.matches('[data-right-sidebar-panel-card]')) { const card = document.createElement('div'); card.dataset.rightSidebarPanelCard = ''; card.className = 'flex min-h-0 flex-1 flex-col overflow-hidden'; card.append(was.body); el.append(card); } else el.append(was.body);
       layer.append(el); $$('*', el).forEach(e => { const s = scrolls.get(e); if (s) { e.scrollTop = s[0]; e.scrollLeft = s[1]; } }); return { el, r: was.r, undo: [() => el.remove()] };
     }
     if (k !== 'l' || !was.hold) return null;
@@ -236,6 +238,7 @@
     last = now; if (undo) return; let go = false; const kind = root.dataset.bkMove, main = lanes.get('main'), swap = was.view !== now.view || (!now.slabs.length && was.slabs.length) || (now.view !== 'work' && now.slabs[0]?.el !== was.slabs[0]?.el);
     if (main?.live?.wide) go = leave(was, now);
     if (held && now.slabs.length && main?.live?.wide && main.old.some(b => b.key === now.view)) { // back before the other page was ready: nothing has moved, so nothing needs to
+      if (win) main.old.forEach(b => b.items.forEach(o => o.el.style.getPropertyValue('--gt') && pin(o.el, o.r))); // what they were placed against has moved
       undo = setTimeout(() => { undo = 0; rest(); last = scan(); }, 140); return; // the old blocks stay on top while Orca puts its own back
     }
     if (held && !was.slabs.length && now.slabs.length) { const b = main?.live; if (b?.wide) b.key = now.view; go = join(now) || go; }
@@ -300,4 +303,16 @@
   const go = () => { const app = $('#root') || document.body; wait.observe(app, { childList: true }); const l = $('.app-layout'); l && wait.observe(l, { childList: true }); find(); if (!frame) { const t = setInterval(() => { find(); const a = $('.app-layout'); if (frame) { clearInterval(t); a && wait.observe(a, { childList: true }); } }, 120); setTimeout(() => clearInterval(t), 60000); } };
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : go();
   window.__blocks = { get moving() { return moving; }, get ghosts() { return $$('[data-bk-ghost],.bk-panel').length; }, rest };
+})();
+// Orca keeps terminal colors apart from the app's theme, so with Chart Room the terminals stay grey. On Windows this picks
+// the matching ones, once for dark and once for light, and only in place of the colors Orca comes with.
+(() => {
+  const own = window.api?.settings; if (!/^Win/.test(navigator.platform) || !own?.getSync) return;
+  let s; try { s = own.getSync(); } catch { return; } if (!s) return;
+  const change = {}, used = [s.pluginAppTheme, s.pluginAppThemeDark, s.pluginAppThemeLight].find(t => /[.:]chart-room\//.test(t || '')); if (!used) return;
+  for (const [k, stock, ours] of [['terminalThemeDark', 'Ghostty Default Style Dark', 'dark-oak'], ['terminalThemeLight', 'Builtin Tango Light', 'paper']]) {
+    if (localStorage.getItem(`bk-${k}`)) continue;
+    localStorage.setItem(`bk-${k}`, '1'); if (!s[k] || s[k] === stock) change[k] = used.replace(/\/.*/, `/${ours}`);
+  }
+  if (Object.keys(change).length) own.set(change).then(() => location.reload()); // Orca only reads them as it starts
 })();
