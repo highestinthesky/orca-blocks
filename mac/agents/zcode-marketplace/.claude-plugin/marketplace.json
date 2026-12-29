@@ -1,0 +1,7 @@
+{
+  "name": "orca-blocks",
+  "owner": { "name": "highestinthesky" },
+  "plugins": [
+    { "name": "orca-guide", "source": "./orca-guide", "description": "Tells ZCode how to start helpers when it runs inside Orca Blocks. Does nothing in the ZCode app." }
+  ]
+}

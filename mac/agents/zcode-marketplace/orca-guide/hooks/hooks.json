@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|fork|clear|compact",
+        "hooks": [{ "type": "command", "command": "/usr/bin/python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/guide.py\"", "async": false }]
+      }
+    ]
+  }
+}

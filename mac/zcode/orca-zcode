@@ -11,6 +11,7 @@ case "${ZCODE_SESSION_DB_PATH:-}" in
     export ZCODE_SESSION_DB_PATH="$HOME/.local/share/orca-zcode/sessions/db.sqlite" ;;
 esac
 unset ZCODE_SESSION_DB
+export ORCA_BLOCKS_AGENT=1  # lets the orca-guide plugin know it is inside Orca
 if [ "${1:-}" != "app-server" ]; then
   exec "$HOME/.local/bin/zcode" "$@"
 fi

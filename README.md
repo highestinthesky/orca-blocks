@@ -48,11 +48,13 @@ To update, download the new official Orca, quit Orca Blocks and run step 2 again
 | `tests/` | Checks that run against an open copy. See [tests/README.md](tests/README.md). |
 | `mac/handoff/` | A **Hand off** button and command that open an Orca chat in the Claude Code or Codex app. |
 | `mac/zcode/` | A translator that lets Orca 1.4.325 chat with ZCode 4.2. |
+| `mac/agents/` | A guide that every agent in Orca Blocks reads, so Claude, Codex and ZCode know how to start each other. |
 
-The two `mac/` tools are optional and expect these places:
+The `mac/` tools are optional and expect these places:
 
 - **Hand off:** `handoff.py` in `~/.local/share/orca-handoff/` and `orca-handoff` in `~/.local/bin/`. Install the `plugin` folder with `orca plugin install`. It runs code, so Orca asks you to approve it.
 - **ZCode:** `bridge.mjs` in `~/.local/share/orca-zcode/` and `orca-zcode` in `~/.local/bin/`. Set that as the ZCode command in Orca's agent settings. It also expects a `zcode` command in `~/.local/bin/`.
+- **Agent guide:** run `python3 mac/agents/install.py`, then edit the guide at `~/.local/share/orca-blocks/AGENTS.md`. Run the script again after changing the guide or your normal Codex instructions, because Codex reads a combined copy. `--undo` takes it out. Claude is only covered if Orca's Claude sessions use a settings folder at `~/.claude-orca`. Codex is only covered if you've added its account in Orca.
 
 ## License and credits
 
