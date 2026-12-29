@@ -54,6 +54,8 @@ The two `mac/` tools are optional and expect these places:
 - **Hand off:** `handoff.py` in `~/.local/share/orca-handoff/` and `orca-handoff` in `~/.local/bin/`. Install the `plugin` folder with `orca plugin install`. It runs code, so Orca asks you to approve it.
 - **ZCode:** `bridge.mjs` in `~/.local/share/orca-zcode/` and `orca-zcode` in `~/.local/bin/`. Set that as the ZCode command in Orca's agent settings. It also expects a `zcode` command in `~/.local/bin/`.
 
-## Credits
+## License and credits
+
+Orca Blocks is under the [MIT License](LICENSE), except for the fonts.
 
 Orca is made by Lovecast Inc. and released under the MIT License. The fonts are Besley, Courier Prime and Literata, under the SIL Open Font License; each license is in `theme/fonts/`.
